@@ -1,11 +1,11 @@
 package ru.mirea.config;
 
 import java.io.IOException;
+import java.util.Map;
 
 import org.antlr.v4.runtime.CharStream;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
-import org.antlr.v4.runtime.tree.ParseTree;
 
 /**
  * Точка входа инструмента командной строки.
@@ -17,7 +17,7 @@ public final class Main {
     }
 
     /**
-     * Читает файл, разбирает его и печатает дерево разбора.
+     * Читает файл, разбирает его, вычисляет константы и печатает их.
      *
      * @param args первый аргумент — путь к входному файлу
      * @throws IOException если файл не удалось прочитать
@@ -29,9 +29,18 @@ public final class Main {
         }
         CharStream input = CharStreams.fromFileName(args[0]);
         ConfigLexer lexer = new ConfigLexer(input);
-        CommonTokenStream tokens = new CommonTokenStream(lexer);
-        ConfigParser parser = new ConfigParser(tokens);
-        ParseTree tree = parser.program();
-        System.out.println(tree.toStringTree(parser));
+        ConfigParser parser = new ConfigParser(new CommonTokenStream(lexer));
+        ConfigParser.ProgramContext tree = parser.program();
+        if (parser.getNumberOfSyntaxErrors() > 0) {
+            System.exit(1);
+        }
+        try {
+            Map<String, Object> constants = new Evaluator().evaluate(tree);
+            constants.forEach((name, value) ->
+                    System.out.println(name + " = " + value));
+        } catch (ConfigException e) {
+            System.err.println("Ошибка: " + e.getMessage());
+            System.exit(1);
+        }
     }
 }
