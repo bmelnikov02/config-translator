@@ -1,0 +1,20 @@
+/*
+  Пример 3. Настройки склада
+*/
+(def shelves 12)
+(def reserve 8)
+(def total_shelves |shelves reserve +|)
+
+(def boxes_per_shelf 40)
+
+/* Остатки товара по категориям */
+(def stock ({ 120, 75, 310 }))
+
+/* Минимальная партия заказа — не меньше 50 */
+(def min_order |35 50 max|)
+
+/* Сколько коробок не помещается на целые полки */
+(def overflow |310 boxes_per_shelf mod|)
+
+/* Зоны склада: номера полок */
+(def zones ({ ({ 1, 2, 3 }), ({ 4, |total_shelves 1 +| }) }))

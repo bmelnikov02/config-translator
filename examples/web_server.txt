@@ -1,0 +1,17 @@
+/*
+  Пример 1. Конфигурация веб-сервера
+*/
+(def port 8080)
+(def admin_port |port 1 +|)
+(def workers 4)
+
+/* Не меньше 16 рабочих потоков */
+(def max_workers |workers 16 max|)
+
+(def allowed_ports ({ |port|, |admin_port|, 443 }))
+
+/* Таймауты: чтение, запись, ({ повтор, ожидание }) */
+(def timeouts ({ 30, 60, ({ 5, 10 }) }))
+
+/* Номер шарда: остаток от деления порта на число потоков */
+(def shard |port workers mod|)
